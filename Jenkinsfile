@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS-22'
+        nodejs 'NodeJs-22'
     }
 
     stages {
@@ -13,7 +13,7 @@ pipeline {
                 echo 'Building Node.js Application...'
 
                 sh '''
-                    echo "Checking Node.js version..."
+                    echo "Node.js version:"
                     node -v
                     npm -v
 
@@ -42,10 +42,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying Node.js Application...'
-
-                sh '''
-                    echo "Deployment stage completed successfully."
-                '''
+                sh 'echo "Deployment stage completed successfully."'
             }
         }
     }
