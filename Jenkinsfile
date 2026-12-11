@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -11,29 +10,16 @@ pipeline {
         stage('Build') {
             steps {
                 echo 'Building Node.js Application...'
-
-                sh '''
-                    echo "Node.js version:"
-                    node -v
-                    npm -v
-
-                    echo "Installing dependencies..."
-                    npm install
-                '''
+                sh 'npm install'
             }
         }
 
         stage('Test') {
             steps {
                 echo 'Testing Node.js Application...'
-
                 sh '''
-                    echo "Verifying Node.js configuration..."
                     node -v
                     npm -v
-                    which node
-
-                    echo "Running application tests..."
                     npm test
                 '''
             }
@@ -41,15 +27,39 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying Node.js Application...'
-                sh 'echo "Deployment stage completed successfully."'
+                echo 'Preparing application for Docker deployment...'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker Image...'
+                sh '''
+                    docker build -t nodejs-jenkins-app:latest .
+                '''
+            }
+        }
+
+        stage('Container Deployment') {
+            steps {
+                echo 'Deploying Node.js Container...'
+
+                sh '''
+                    docker rm -f nodejs-jenkins-container || true
+
+                    docker run -d \
+                        --name nodejs-jenkins-container \
+                        -p 3000:3000 \
+                        --restart unless-stopped \
+                        nodejs-jenkins-app:latest
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'All pipeline stages completed successfully!'
+            echo 'CI/CD Pipeline completed successfully!'
         }
 
         failure {
@@ -61,4 +71,3 @@ pipeline {
         }
     }
 }
-
